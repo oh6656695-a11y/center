@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سنتر</title>
+<style>
+body{font-family:system-ui;background:#f4f6f5;margin:0;padding:16px;color:#1a1a1a;-webkit-text-size-adjust:100%}
+h1{font-size:20px;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001}
+.card b{display:block;font-size:22px;color:#0f766e}
+.card span{font-size:13px;color:#666}
+button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+.view[hidden]{display:none}
+/* top bar */
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.topbar h1{margin:0;flex:1}
+.back{width:auto;margin:0;padding:8px 12px;background:#fff;color:#0f766e;box-shadow:0 1px 4px #0001;font-size:15px}
+/* add button */
+.add{margin-top:0;font-weight:600;box-shadow:0 2px 8px #0f766e33}
+/* search */
+.search{width:100%;box-sizing:border-box;margin-top:12px;padding:13px 14px;border:1px solid #e2e6e4;border-radius:12px;background:#fff;font-size:16px;font-family:inherit;color:#1a1a1a}
+.search:focus{outline:2px solid #0f766e55;border-color:#0f766e}
+/* list */
+#list{margin-top:12px}
+.stu{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.stu .info{flex:1;min-width:0}
+.stu .nm{font-size:16px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stu .meta{font-size:13px;color:#666;display:flex;gap:8px;flex-wrap:wrap}
+.stu .meta .g{color:#0f766e}
+.badge{width:auto;margin:0;padding:7px 10px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge.paid{background:#e6f4f1;color:#0f766e}
+.badge.late{background:#fdecec;color:#b42318}
+/* empty */
+.empty{background:#fff;border-radius:14px;padding:26px 18px;box-shadow:0 1px 4px #0001;text-align:center;color:#666;font-size:14px;line-height:1.7;margin-top:12px}
+/* form */
+.form{margin-top:0}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:#666;margin-bottom:6px}
+.field input,.field select{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #e2e6e4;border-radius:12px;background:#f4f6f5;font-size:16px;font-family:inherit;color:#1a1a1a}
+.field input:focus,.field select:focus{outline:2px solid #0f766e55;border-color:#0f766e;background:#fff}
+.err{color:#b42318;font-size:13px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- ===== الرئيسية ===== -->
+<div class="view" id="view-home">
+  <h1>سنتر النور</h1>
+  <div class="cards">
+    <div class="card"><b id="stat-students">0</b><span>طلبة النهاردة</span></div>
+    <div class="card"><b id="stat-late">0</b><span>متأخرين في الدفع</span></div>
+    <div class="card"><b>4</b><span>حضور المدرسين</span></div>
+    <div class="card"><b>2400</b><span>دخل الشهر</span></div>
+  </div>
+  <button onclick="show('students')">الطلبة</button>
+  <button>الحضور</button>
+</div>
+
+<!-- ===== الطلبة ===== -->
+<div class="view" id="view-students" hidden>
+  <div class="topbar">
+    <h1>الطلبة</h1>
+    <button class="back" onclick="show('home')">رجوع</button>
+  </div>
+  <button class="add" onclick="show('form')">إضافة طالب</button>
+  <input class="search" id="search" type="search" placeholder="ابحث باسم الطالب" oninput="renderList()">
+  <div id="list"></div>
+  <div class="empty" id="empty" hidden></div>
+</div>
+
+<!-- ===== إضافة طالب ===== -->
+<div class="view" id="view-form" hidden>
+  <div class="topbar">
+    <h1>إضافة طالب</h1>
+    <button class="back" onclick="show('students')">رجوع</button>
+  </div>
+  <div class="card form">
+    <div class="field">
+      <label for="f-name">الاسم</label>
+      <input id="f-name" type="text" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="f-phone">الموبايل</label>
+      <input id="f-phone" type="tel" inputmode="tel" autocomplete="tel">
+    </div>
+    <div class="field">
+      <label for="f-group">المجموعة</label>
+      <select id="f-group">
+        <option value="مجموعة أ">مجموعة أ</option>
+        <option value="مجموعة ب">مجموعة ب</option>
+        <option value="مجموعة ج">مجموعة ج</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-fee">المصروف الشهري</label>
+      <input id="f-fee" type="number" inputmode="numeric" min="0" step="1">
+    </div>
+    <div class="field">
+      <label for="f-date">تاريخ التسجيل</label>
+      <input id="f-date" type="date">
+    </div>
+    <div class="err" id="err" hidden>اكتب اسم الطالب الأول.</div>
+    <button onclick="saveStudent()">حفظ</button>
+  </div>
+</div>
+
+<script>
+var KEY = 'center_students_v1';
+var students = [];
+
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    students = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(students)) students = [];
+  } catch(e){ students = []; }
+}
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(students)); } catch(e){}
+}
+function show(name){
+  ['home','students','form'].forEach(function(v){
+    document.getElementById('view-'+v).hidden = (v !== name);
+  });
+  if (name === 'students') renderList();
+  if (name === 'form') resetForm();
+  if (name === 'home') renderStats();
+  window.scrollTo(0,0);
+}
+function renderStats(){
+  var late = students.filter(function(s){ return !s.paid; }).length;
+  document.getElementById('stat-students').textContent = students.length;
+  document.getElementById('stat-late').textContent = late;
+}
+function renderList(){
+  var q = (document.getElementById('search').value || '').trim();
+  var list = document.getElementById('list');
+  var empty = document.getElementById('empty');
+  var shown = students.filter(function(s){
+    return q === '' || (s.name || '').indexOf(q) !== -1;
+  });
+  list.innerHTML = '';
+  if (shown.length === 0){
+    empty.hidden = false;
+    empty.textContent = students.length === 0
+      ? 'مفيش طلبة مسجلين لسه. اضغط «إضافة طالب» وسجّل أول طالب.'
+      : 'مفيش طالب بالاسم ده.';
+  } else {
+    empty.hidden = true;
+  }
+  shown.forEach(function(s){
+    var row = document.createElement('div');
+    row.className = 'card stu';
+
+    var info = document.createElement('div');
+    info.className = 'info';
+
+    var nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = s.name || '';
+
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var g = document.createElement('span');
+    g.className = 'g';
+    g.textContent = s.group || '';
+    var ph = document.createElement('span');
+    ph.textContent = s.phone || 'بدون رقم';
+    meta.appendChild(g);
+    meta.appendChild(ph);
+
+    info.appendChild(nm);
+    info.appendChild(meta);
+
+    var badge = document.createElement('button');
+    badge.className = 'badge ' + (s.paid ? 'paid' : 'late');
+    badge.textContent = s.paid ? 'دفع' : 'متأخر';
+    badge.onclick = function(){ togglePaid(s.id); };
+
+    row.appendChild(info);
+    row.appendChild(badge);
+    list.appendChild(row);
+  });
+}
+function togglePaid(id){
+  students.forEach(function(s){ if (s.id === id) s.paid = !s.paid; });
+  persist();
+  renderList();
+}
+function resetForm(){
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-phone').value = '';
+  document.getElementById('f-group').value = 'مجموعة أ';
+  document.getElementById('f-fee').value = '';
+  document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('err').hidden = true;
+}
+function saveStudent(){
+  var name = document.getElementById('f-name').value.trim();
+  var err = document.getElementById('err');
+  if (name === ''){ err.hidden = false; return; }
+  err.hidden = true;
+  students.push({
+    id: String(Date.now()) + Math.random().toString(36).slice(2,7),
+    name: name,
+    phone: document.getElementById('f-phone').value.trim(),
+    group: document.getElementById('f-group').value,
+    fee: document.getElementById('f-fee').value,
+    regDate: document.getElementById('f-date').value,
+    paid: false
+  });
+  persist();
+  document.getElementById('search').value = '';
+  show('students');
+}
+
+load();
+renderStats();
+</script>
+</body>
+</html>
